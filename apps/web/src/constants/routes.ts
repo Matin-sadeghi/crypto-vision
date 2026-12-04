@@ -8,6 +8,7 @@ export const ROUTES = {
     MARKETS: '/mrkets',
     MY_WATCHLIST: '/wtach-list',
     AI_ANALYSIS: '/ai-analysis',
+    AI_ANALYSIS_ASSET: (symbol: string) => `/ai-analysis/${symbol}`,
     NEWS_EVENTS: '/news-events',
     PROFOLIO_TRACKER: '/profolio-tracker',
     PRICE_ALERTS: '/price-alerts',

@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     # Project apps
     "identity",
+    "forecasting",
 ]
 
 MIDDLEWARE = [

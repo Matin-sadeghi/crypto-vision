@@ -6,4 +6,10 @@ export const API_ENDPOINTS = {
     logout: '/auth/logout/',
     register: '/auth/register/',
   },
+  forecast: {
+    markets: '/forecast/markets/',
+    assets: '/forecast/assets/',
+    asset: (symbol: string) => `/forecast/assets/${encodeURIComponent(symbol)}/`,
+    predictions: '/forecast/predictions/',
+  },
 } as const;

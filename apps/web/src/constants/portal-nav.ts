@@ -1,5 +1,5 @@
 import type { DsNavSectionConfig } from '@crypto/ui';
-import { ChartLine, FileText, HomeIcon, IdCard, UsersRound } from 'lucide-react';
+import { BrainCircuit, ChartLine, FileText, HomeIcon, IdCard, UsersRound } from 'lucide-react';
 import { ROUTES } from './routes';
 
 export const NAV_SECTIONS: DsNavSectionConfig[] = [
@@ -9,7 +9,7 @@ export const NAV_SECTIONS: DsNavSectionConfig[] = [
       { name: 'Overview', href: ROUTES.DASHBOARD.OVERVIEW, icon: HomeIcon },
       { name: 'Markets', href: ROUTES.DASHBOARD.MARKETS, icon: ChartLine },
       { name: 'My watchlist', href: ROUTES.DASHBOARD.MY_WATCHLIST, icon: FileText },
-      { name: 'AI analysis', href: ROUTES.DASHBOARD.AI_ANALYSIS, icon: FileText },
+      { name: 'AI analysis', href: ROUTES.DASHBOARD.AI_ANALYSIS, icon: BrainCircuit },
       { name: 'News & events', href: ROUTES.DASHBOARD.NEWS_EVENTS, icon: FileText },
     ],
   },

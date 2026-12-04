@@ -101,6 +101,28 @@ npm run dev
 
 This command starts both the frontend and backend concurrently.
 
+## AI price forecasts
+
+The `forecasting` Django app (backend) and `features/forecast` (frontend) turn daily candles
+into multi-horizon forecasts (1, 3, 7, 14, 30 days): chance of going up, a median price and
+50%/80%/90% price ranges, scored by a purged walk-forward backtest.
+
+```bash
+cd apps/api
+.venv/bin/pip install -r requirements.txt   # numpy, pandas, scikit-learn, requests
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py run_forecasts    # precompute today's forecasts (~15 s per coin)
+.venv/bin/python manage.py import_legacy_predictions /path/to/predictions.csv  # optional
+```
+
+Forecasts are computed once per closed daily candle and stored, so only the first visit
+of the day is slow. Running `run_forecasts` daily (e.g. cron at 00:15 UTC) keeps pages fast
+and scores predictions whose target date has passed.
+
+Pages: `/dashboard` (market overview, signal board, track record) and
+`/ai-analysis/<SYMBOL>` (price + forecast cone, horizons, indicators, backtest).
+API: `/api/v1/forecast/markets/`, `/api/v1/forecast/assets/<SYMBOL>/`, `/api/v1/forecast/predictions/`.
+
 ## Development URLs
 
 | Service | URL |

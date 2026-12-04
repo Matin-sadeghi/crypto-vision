@@ -29,6 +29,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/health/', health, name='health'),
     path("api/v1/auth/",include("identity.presentation.api.urls")),
+    path("api/v1/forecast/", include("forecasting.presentation.api.urls")),
     # OpenAPI schema
     path(
         "api/schema/",

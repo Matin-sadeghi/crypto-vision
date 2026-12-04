@@ -1,4 +1,7 @@
 'use client';
+
+import { MarketOverview } from '~/features/forecast';
+
 export default function DashboardPage() {
-  return <p>dashboard</p>;
+  return <MarketOverview />;
 }

@@ -48,6 +48,17 @@
   --shadow-card: 0 8px 32px rgba(15, 23, 42, 0.06);
 
   --color-icon-surface: #ccfbf1;
+
+  /* Charts (validated categorical order: blue, orange, aqua, yellow) */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-grid: #eef2f6;
+  --chart-axis: #cbd5e1;
+  --chart-up: #16a34a;
+  --chart-down: #dc2626;
+  --chart-neutral: #94a3b8;
 }
 
 .dark {
@@ -96,9 +107,32 @@
   --shadow-card: 0 10px 36px rgba(0, 0, 0, 0.24);
 
   --color-icon-surface: #1d3b40;
+
+  /* Charts: same hues stepped for the dark surface */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-grid: #1e293b;
+  --chart-axis: #334155;
+  --chart-up: #4ade80;
+  --chart-down: #fb7185;
+  --chart-neutral: #64748b;
 }
 
 body {
   font-family: Arial, Helvetica, sans-serif;
   background-color: var(--color-background);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.recharts-wrapper .recharts-cartesian-axis-tick-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.recharts-wrapper *:focus {
+  outline: none;
 }
