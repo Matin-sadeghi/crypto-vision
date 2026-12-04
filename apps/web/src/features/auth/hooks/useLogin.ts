@@ -1,4 +1,5 @@
 'use client';
+import { ApiError } from '@crypto/common';
 import { tokenStore } from '@crypto/frontend-core';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -15,17 +16,21 @@ export const useLogin = () => {
     mutationFn: loginApi,
     onSuccess: (res) => {
       if (!res.data) {
-        toast.error('The login response did not include authentication data.');
+        toast.error('پاسخ ورود ناقص بود. دوباره تلاش کنید.');
         return;
       }
 
       tokenStore.set(res.data.access);
       queryClient.setQueryData(authKeys.currentUser(), res.data.user);
-      toast.success(res.message);
+      toast.success('با موفقیت وارد شدید');
       router.replace(ROUTES.DASHBOARD.OVERVIEW);
     },
     onError: (e) => {
-      toast.error(e.message);
+      toast.error(
+        e instanceof ApiError && (e.status === 404 || e.status === 400)
+          ? 'ایمیل یا رمز عبور اشتباه است'
+          : 'ورود انجام نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',
+      );
     },
   });
 

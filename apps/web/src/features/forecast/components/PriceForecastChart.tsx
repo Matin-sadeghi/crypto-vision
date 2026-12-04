@@ -15,8 +15,8 @@ import {
 } from 'recharts';
 
 import type { Forecast } from '../types';
-import { formatCompactPrice, formatDate, formatPct, formatPrice } from '../utils';
-import { ChartTooltipBox, LegendSwatch, Segmented, TooltipRow } from './primitives';
+import { formatAxisPrice, formatDate, formatPct, formatPrice } from '../utils';
+import { ChartTooltipBox, LegendSwatch, PriceRange, Segmented, TooltipRow } from './primitives';
 
 type Row = {
   date: string;
@@ -31,10 +31,10 @@ type Row = {
 };
 
 const RANGES = [
-  { value: 30, label: '1M' },
-  { value: 90, label: '3M' },
-  { value: 180, label: '6M' },
-  { value: 365, label: '1Y' },
+  { value: 30, label: '۱ ماه' },
+  { value: 90, label: '۳ ماه' },
+  { value: 180, label: '۶ ماه' },
+  { value: 365, label: '۱ سال' },
 ];
 
 const PRICE = 'var(--chart-1)';
@@ -52,29 +52,33 @@ const PriceTooltip = ({ active, payload, basePrice }: TooltipProps) => {
       <div className="mb-1 font-semibold">
         {formatDate(row.date, true)}
         {row.forecast && (
-          <span className="ml-1.5 font-normal" style={{ color: 'var(--color-text-secondary)' }}>
-            · forecast
+          <span className="ms-1.5 font-normal" style={{ color: 'var(--color-text-secondary)' }}>
+            · پیش‌بینی
           </span>
         )}
       </div>
-      {row.close !== undefined && <TooltipRow color={PRICE} label="Close" value={formatPrice(row.close)} />}
+      {row.close !== undefined && <TooltipRow color={PRICE} label="قیمت پایانی" value={formatPrice(row.close)} />}
       {row.forecast && row.p50 !== undefined && (
         <>
           <TooltipRow
             color={FORECAST}
-            label="Median"
-            value={`${formatPrice(row.p50)} (${formatPct(row.p50 / basePrice - 1)})`}
+            label="میانه‌ی پیش‌بینی"
+            value={
+              <>
+                <bdi>{formatPrice(row.p50)}</bdi> (<bdi>{formatPct(row.p50 / basePrice - 1)}</bdi>)
+              </>
+            }
           />
           {row.band50 && (
-            <TooltipRow label="50% range" value={`${formatPrice(row.band50[0])} – ${formatPrice(row.band50[1])}`} />
+            <TooltipRow label="بازه‌ی ۵۰٪" value={<PriceRange low={row.band50[0]} high={row.band50[1]} format={formatPrice} />} />
           )}
           {row.band90 && (
-            <TooltipRow label="90% range" value={`${formatPrice(row.band90[0])} – ${formatPrice(row.band90[1])}`} />
+            <TooltipRow label="بازه‌ی ۹۰٪" value={<PriceRange low={row.band90[0]} high={row.band90[1]} format={formatPrice} />} />
           )}
         </>
       )}
-      {!row.forecast && row.sma50 && <TooltipRow color={SMA50} label="50-day avg" value={formatPrice(row.sma50)} />}
-      {!row.forecast && row.sma200 && <TooltipRow color={SMA200} label="200-day avg" value={formatPrice(row.sma200)} />}
+      {!row.forecast && row.sma50 && <TooltipRow color={SMA50} label="میانگین ۵۰ روزه" value={formatPrice(row.sma50)} />}
+      {!row.forecast && row.sma200 && <TooltipRow color={SMA200} label="میانگین ۲۰۰ روزه" value={formatPrice(row.sma200)} />}
     </ChartTooltipBox>
   );
 };
@@ -120,35 +124,35 @@ export const PriceForecastChart = ({ forecast, horizon }: { forecast: Forecast; 
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <LegendSwatch color={PRICE} label="Price" />
-          <LegendSwatch color={FORECAST} label="Forecast median" dashed />
-          <LegendSwatch color={FORECAST} label="50% / 90% range" kind="area" />
+          <LegendSwatch color={PRICE} label="قیمت" />
+          <LegendSwatch color={FORECAST} label="میانه‌ی پیش‌بینی" dashed />
+          <LegendSwatch color={FORECAST} label="بازه‌ی ۵۰٪ / ۹۰٪" kind="area" />
           <LegendSwatch
             color={SMA50}
-            label="50-day avg"
+            label="میانگین ۵۰ روزه"
             active={show.sma50}
             onClick={() => setShow((s) => ({ ...s, sma50: !s.sma50 }))}
           />
           <LegendSwatch
             color={SMA200}
-            label="200-day avg"
+            label="میانگین ۲۰۰ روزه"
             active={show.sma200}
             onClick={() => setShow((s) => ({ ...s, sma200: !s.sma200 }))}
           />
           <LegendSwatch
             color={PRICE}
             kind="area"
-            label="Bollinger"
+            label="باند بولینگر"
             active={show.bb}
             onClick={() => setShow((s) => ({ ...s, bb: !s.bb }))}
           />
         </div>
-        <Segmented ariaLabel="History range" options={RANGES} value={range} onChange={setRange} />
+        <Segmented ariaLabel="بازه‌ی تاریخچه" options={RANGES} value={range} onChange={setRange} />
       </div>
 
-      <div className="h-[380px] w-full">
+      <div className="h-[380px] w-full" dir="ltr">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 8, right: 56, bottom: 0, left: 0 }}>
+          <ComposedChart data={data} margin={{ top: 8, right: 80, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="date"
@@ -161,7 +165,7 @@ export const PriceForecastChart = ({ forecast, horizon }: { forecast: Forecast; 
             />
             <YAxis
               domain={['auto', 'auto']}
-              tickFormatter={(v: number) => formatCompactPrice(v)}
+              tickFormatter={(v: number) => formatAxisPrice(v)}
               tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
@@ -219,7 +223,7 @@ export const PriceForecastChart = ({ forecast, horizon }: { forecast: Forecast; 
                     fontWeight={600}
                     fill="var(--color-text-primary)"
                   >
-                    {formatCompactPrice(props.value)}
+                    {formatPrice(props.value)}
                   </text>
                 ) : (
                   <g key={`l-${props.index}`} />
@@ -231,7 +235,7 @@ export const PriceForecastChart = ({ forecast, horizon }: { forecast: Forecast; 
             <ReferenceLine
               x={forecast.base_date}
               stroke="var(--chart-axis)"
-              label={{ value: 'Today', position: 'insideTopLeft', fill: 'var(--color-text-muted)', fontSize: 11 }}
+              label={{ value: 'امروز', position: 'insideTopLeft', fill: 'var(--color-text-muted)', fontSize: 11 }}
             />
             <Tooltip
               content={(props) => (

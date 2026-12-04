@@ -127,6 +127,7 @@ def _technicals(df: pd.DataFrame, ind: pd.DataFrame) -> list[dict]:
     out.append({
         "key": "volatility", "label": "Volatility (30d, annualised)", "value": _f(vol30 * np.sqrt(365) * 100, 1),
         "state": "neutral",
+        "percentile": _f(pct, 3),
         "note": f"Higher than {pct:.0%} of the last year",
     })
     return out

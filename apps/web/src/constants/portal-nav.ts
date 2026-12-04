@@ -4,20 +4,20 @@ import { ROUTES } from './routes';
 
 export const NAV_SECTIONS: DsNavSectionConfig[] = [
   {
-    title: 'WORKSPACE',
+    title: 'فضای کار',
     items: [
-      { name: 'Overview', href: ROUTES.DASHBOARD.OVERVIEW, icon: HomeIcon },
-      { name: 'Markets', href: ROUTES.DASHBOARD.MARKETS, icon: ChartLine },
-      { name: 'My watchlist', href: ROUTES.DASHBOARD.MY_WATCHLIST, icon: FileText },
-      { name: 'AI analysis', href: ROUTES.DASHBOARD.AI_ANALYSIS, icon: BrainCircuit },
-      { name: 'News & events', href: ROUTES.DASHBOARD.NEWS_EVENTS, icon: FileText },
+      { name: 'نمای کلی', href: ROUTES.DASHBOARD.OVERVIEW, icon: HomeIcon },
+      { name: 'بازارها', href: ROUTES.DASHBOARD.MARKETS, icon: ChartLine },
+      { name: 'دیده‌بان من', href: ROUTES.DASHBOARD.MY_WATCHLIST, icon: FileText },
+      { name: 'تحلیل هوش مصنوعی', href: ROUTES.DASHBOARD.AI_ANALYSIS, icon: BrainCircuit },
+      { name: 'اخبار و رویدادها', href: ROUTES.DASHBOARD.NEWS_EVENTS, icon: FileText },
     ],
   },
   {
-    title: 'TOOLS',
+    title: 'ابزارها',
     items: [
-      { name: 'Profolio tracker', href: ROUTES.DASHBOARD.PROFOLIO_TRACKER, icon: UsersRound },
-      { name: 'Price alerts', href: ROUTES.DASHBOARD.PRICE_ALERTS, icon: IdCard },
+      { name: 'پرتفوی', href: ROUTES.DASHBOARD.PROFOLIO_TRACKER, icon: UsersRound },
+      { name: 'هشدار قیمت', href: ROUTES.DASHBOARD.PRICE_ALERTS, icon: IdCard },
     ],
   },
 ];
@@ -25,8 +25,8 @@ export const NAV_SECTIONS: DsNavSectionConfig[] = [
 export type UserNavItem = { name: string; href: string } | { name: string; action: 'logout' };
 
 export const USER_NAVIGATION: UserNavItem[] = [
-  { name: 'Your profile', href: ROUTES.DASHBOARD.OVERVIEW },
-  { name: 'Sign out', action: 'logout' },
+  { name: 'پروفایل من', href: ROUTES.DASHBOARD.OVERVIEW },
+  { name: 'خروج', action: 'logout' },
 ];
 
 export const NOTIFICATION_COUNT = 5;

@@ -12,12 +12,15 @@ import { ConsoleUserMenu } from './ConsoleUserMenu';
 import { DsCustomButton } from '@crypto/ui';
 import { useThemeStore } from '@crypto/frontend-core';
 import { Moon, Sun } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 export const LeftPart = () => {
+  const pathname = usePathname();
+  const title = pathname.startsWith('/ai-analysis') ? 'تحلیل هوش مصنوعی' : 'نمای کلی';
   return (
     <DsTypography as={'span'} variant="helperText">
-      workspace /{' '}
+      فضای کار /{' '}
       <DsTypography as={'span'} variant="body">
-        Overview
+        {title}
       </DsTypography>
     </DsTypography>
   );
@@ -27,9 +30,14 @@ export const ConsoleToolbar = () => {
   const { toggleTheme, theme } = useThemeStore();
   return (
     <DsAppLayoutToolbar leftSection={<LeftPart />}>
-      <DsAppLayoutSearchBar onSubmit={(query) => console.log({ search: query })} />
+      <DsAppLayoutSearchBar placeholder="جستجو…" onSubmit={(query) => console.log({ search: query })} />
       <DsAppLayoutNotifications count={NOTIFICATION_COUNT} />
-      <DsCustomButton size="sm" variant="ghost" onClick={toggleTheme}>
+      <DsCustomButton
+        size="sm"
+        variant="ghost"
+        onClick={toggleTheme}
+        aria-label={theme === 'dark' ? 'حالت روشن' : 'حالت تیره'}
+      >
         {theme === 'dark' ? <Moon /> : <Sun />}
       </DsCustomButton>
       <ConsoleUserMenu />

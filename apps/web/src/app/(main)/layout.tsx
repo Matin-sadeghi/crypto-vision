@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { AuthGuard, ConsoleSidebar, ConsoleToolbar } from '~/components';
 
 export const metadata: Metadata = {
-  title: 'Dashboard',
+  title: 'داشبورد',
 };
 
 export default function MainLayout({

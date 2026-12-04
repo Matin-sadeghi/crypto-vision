@@ -21,22 +21,22 @@ export const LoginForm = () => {
 
   return (
     <DsForm onSubmit={onSubmit} form={form} className="grid grid-cols-1 gap-8">
-      <DsTypography>Sign in to your account</DsTypography>
+      <DsTypography>ورود به حساب کاربری</DsTypography>
       <DsField>
-        <DsLabel>Email</DsLabel>
-        <DsFormInput type="email" name="email" />
+        <DsLabel>ایمیل</DsLabel>
+        <DsFormInput type="email" name="email" dir="ltr" />
       </DsField>
       <DsField>
-        <DsLabel>Password</DsLabel>
-        <DsFormInput type="password" name="password" />
+        <DsLabel>رمز عبور</DsLabel>
+        <DsFormInput type="password" name="password" dir="ltr" />
       </DsField>
       <DsBox className="flex items-center justify-between">
         <DsTypography variant="helperText">
-          <Link href="/forgot-password">Forgot password?</Link>
+          <Link href="/forgot-password">رمز عبور را فراموش کرده‌اید؟</Link>
         </DsTypography>
       </DsBox>
       <DsCustomButton endIcon={<LogIn size={18} />} type="submit" className="w-full">
-        {loading ? 'Loading...' : 'Login'}
+        {loading ? 'در حال ورود…' : 'ورود'}
       </DsCustomButton>
     </DsForm>
   );

@@ -12,7 +12,7 @@ export const AdminAuthGuard = ({ children }: { children: React.ReactNode }) => {
     <>
       {!user && (
         <DsBox bg={'background'} className="flex min-h-dvh items-center justify-center">
-          <DsTypography>Loading...</DsTypography>
+          <DsTypography>در حال بارگذاری…</DsTypography>
         </DsBox>
       )}
       {user && !isAdmin && (
@@ -20,9 +20,9 @@ export const AdminAuthGuard = ({ children }: { children: React.ReactNode }) => {
           bg={'background'}
           className="flex min-h-dvh flex-col items-center justify-center gap-4"
         >
-          <DsTypography>You do not have permission to view this page.</DsTypography>
+          <DsTypography>شما اجازه‌ی دیدن این صفحه را ندارید.</DsTypography>
           <DsTypography variant="helperText">
-            <Link href={ROUTES.DASHBOARD.OVERVIEW}>Back to dashboard</Link>
+            <Link href={ROUTES.DASHBOARD.OVERVIEW}>بازگشت به داشبورد</Link>
           </DsTypography>
         </DsBox>
       )}

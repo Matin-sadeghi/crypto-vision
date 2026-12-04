@@ -9,7 +9,7 @@ export const ConsoleSidebar = () => {
       brand={
         <DsSidebarBrand
           logo={<DsLogoCard onlyLogo alt={WORDS.DASHBOARD.DESCRIPTION} />}
-          title="Crypto Vision"
+          title="کریپتو ویژن"
         />
       }
     >

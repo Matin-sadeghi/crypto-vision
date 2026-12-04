@@ -96,6 +96,7 @@ export type Technical = {
   value: number | null;
   state: 'bullish' | 'bearish' | 'neutral';
   note: string;
+  percentile?: number;
 };
 
 export type BacktestPoint = {

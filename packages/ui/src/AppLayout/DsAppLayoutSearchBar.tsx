@@ -49,7 +49,7 @@ export const DsAppLayoutSearchBar = ({
   return (
     <form onSubmit={handleSubmit} className="w-full">
       <DsBox className="w-full">
-        <DsInputGroup className="has-[[data-slot=icon]:first-child]:[&_input]:!pl-14">
+        <DsInputGroup className="has-[[data-slot=icon]:first-child]:[&_input]:!ps-14">
           <DsInputIconSlot>
             <DefaultSearchIcon />
           </DsInputIconSlot>
@@ -62,7 +62,7 @@ export const DsAppLayoutSearchBar = ({
             aria-label="Search"
           />
 
-          <DsInputIconSlot className="mr-2">
+          <DsInputIconSlot className="me-2">
             <DsBox className="flex items-center">
               <Command size={16} />
               <DsTypography variant="h5" color="textMuted" className="font-medium">

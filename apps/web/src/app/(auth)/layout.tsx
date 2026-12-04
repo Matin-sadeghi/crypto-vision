@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { DsBox } from '@crypto/ui';
 export const metadata: Metadata = {
-  title: 'Signup/Signin',
+  title: 'ورود',
 };
 
 export default function AuthLayout({

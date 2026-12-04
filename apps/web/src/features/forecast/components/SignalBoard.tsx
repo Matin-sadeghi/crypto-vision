@@ -8,7 +8,7 @@ import { ROUTES } from '~/constants';
 
 import type { ForecastState } from '../hooks';
 import type { Direction } from '../types';
-import { directionColor, formatProb, horizonShort } from '../utils';
+import { callProbability, directionColor, formatProb, horizonLabel, RELIABILITY_LABEL, SIGNAL_LABEL } from '../utils';
 import { CoinBadge } from './MarketCard';
 import { SectionCard } from './primitives';
 
@@ -25,20 +25,20 @@ export const SignalBoard = ({
   forecasts: Record<string, ForecastState>;
 }) => (
   <SectionCard
-    title="Signal board"
-    subtitle="Chance the price is higher after each horizon. Tint strength = how far from a coin flip."
+    title="جدول پیش‌بینی همه‌ی ارزها"
+    subtitle="هر خانه: جهتی که مدل پیش‌بینی کرده و احتمال همان جهت. هرچه رنگ پررنگ‌تر، فاصله از ۵۰-۵۰ بیشتر است. خانه‌ی خاکستری یعنی مدل نظر قطعی ندارد."
   >
     <div className="overflow-x-auto">
       <table className="tabular w-full min-w-[640px] border-separate border-spacing-1 text-sm">
         <thead>
           <tr className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-            <th className="px-2 py-1 text-left font-medium">Coin</th>
+            <th className="px-2 py-1 text-start font-medium">ارز</th>
             {horizons.map((h) => (
               <th key={h} className="px-2 py-1 font-medium">
-                {horizonShort(h)}
+                {horizonLabel(h)}
               </th>
             ))}
-            <th className="px-2 py-1 text-left font-medium">Signal</th>
+            <th className="px-2 py-1 text-start font-medium">جمع‌بندی</th>
           </tr>
         </thead>
         <tbody>
@@ -79,16 +79,23 @@ export const SignalBoard = ({
                           color: hf.direction === 'NEUTRAL' ? 'var(--color-text-secondary)' : color,
                           backgroundColor: `color-mix(in srgb, ${color} ${tint}%, transparent)`,
                         }}
-                        title={`${a.symbol} ${h}d: ${formatProb(hf.prob_up)} chance up`}
+                        title={`${a.symbol} — ${horizonLabel(h)}: ${formatProb(hf.prob_up)} احتمال افزایش`}
                       >
                         <Icon className="size-3.5" aria-hidden />
-                        {formatProb(hf.prob_up)}
+                        {hf.direction === 'NEUTRAL' ? '۵۰-۵۰' : formatProb(callProbability(hf.direction, hf.prob_up))}
                       </div>
                     </td>
                   );
                 })}
-                <td className="px-2 py-1 text-xs font-semibold whitespace-nowrap" style={{ color: 'var(--color-text-primary)' }}>
-                  {f?.forecast ? f.forecast.signal.label : ''}
+                <td className="px-2 py-1 text-xs whitespace-nowrap" style={{ color: 'var(--color-text-primary)' }}>
+                  {f?.forecast && (
+                    <>
+                      <div className="font-semibold">{SIGNAL_LABEL[f.forecast.signal.label]}</div>
+                      <div style={{ color: f.forecast.signal.reliability === 'No proven edge' ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
+                        {RELIABILITY_LABEL[f.forecast.signal.reliability]}
+                      </div>
+                    </>
+                  )}
                 </td>
               </tr>
             );

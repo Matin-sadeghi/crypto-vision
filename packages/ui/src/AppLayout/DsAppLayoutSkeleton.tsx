@@ -81,12 +81,12 @@ export const DsAppLayoutSkeleton = ({ showContent = true }: DsAppLayoutSkeletonP
       <DsBox
         bg="background"
         borderColor="border"
-        className="fixed inset-y-0 z-50 flex w-72 flex-col border-r"
+        className="fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e"
       >
         <SidebarSkeleton />
       </DsBox>
 
-      <DsBox bg="background" className="flex min-h-screen flex-col pl-72">
+      <DsBox bg="background" className="flex min-h-screen flex-col ps-72">
         <HeaderSkeleton />
 
         <DsBox className="flex-1 py-10">

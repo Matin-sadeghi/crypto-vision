@@ -1,7 +1,7 @@
 'use client';
 
 import { DsSkeleton } from '@crypto/ui';
-import { ChevronRight } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 
 import { ROUTES } from '~/constants';
@@ -9,7 +9,7 @@ import { Area, AreaChart, ResponsiveContainer, YAxis } from 'recharts';
 
 import type { ForecastState } from '../hooks';
 import type { MarketSummary } from '../types';
-import { formatPrice, formatProb } from '../utils';
+import { callChance, coinName, formatPrice, horizonCall } from '../utils';
 import { ChangeText, DirectionPill } from './primitives';
 
 export const CoinBadge = ({ symbol, size = 36 }: { symbol: string; size?: number }) => (
@@ -64,13 +64,13 @@ export const MarketCard = ({ market, forecast }: { market: MarketSummary; foreca
         <CoinBadge symbol={market.symbol} />
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold" style={{ color: 'var(--color-text-heading)' }}>
-            {market.name}
+            {coinName(market.symbol, market.name)}
           </div>
-          <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+          <div className="text-xs" dir="ltr" style={{ color: 'var(--color-text-muted)', textAlign: 'right' }}>
             {market.symbol}/USDT
           </div>
         </div>
-        <ChevronRight
+        <ChevronLeft
           className="size-4 opacity-0 transition-opacity group-hover:opacity-100"
           style={{ color: 'var(--color-text-muted)' }}
           aria-hidden
@@ -82,12 +82,12 @@ export const MarketCard = ({ market, forecast }: { market: MarketSummary; foreca
           <div className="tabular text-xl font-semibold" style={{ color: 'var(--color-text-heading)' }}>
             {formatPrice(market.price)}
           </div>
-          <div className="mt-0.5 flex gap-2 text-xs">
+          <div className="mt-0.5 flex gap-2 text-xs whitespace-nowrap">
             <ChangeText value={market.change_1d} />
-            <span style={{ color: 'var(--color-text-muted)' }}>24h</span>
+            <span style={{ color: 'var(--color-text-muted)' }}>۲۴ ساعت</span>
           </div>
         </div>
-        <div className="h-12 w-28" title="Last 30 days">
+        <div className="h-12 w-28" dir="ltr" title="۳۰ روز اخیر">
           <Sparkline data={market.sparkline} up={up} />
         </div>
       </div>
@@ -97,23 +97,24 @@ export const MarketCard = ({ market, forecast }: { market: MarketSummary; foreca
         style={{ borderColor: 'var(--color-border)' }}
       >
         <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-          AI · next 7 days
+          پیش‌بینی ۷ روز آینده
         </span>
         {week ? (
-          <span className="flex items-center gap-2">
-            <span className="tabular text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-              {formatProb(week.prob_up)} up
-            </span>
-            <DirectionPill direction={week.direction} size="sm" label={week.direction === 'NEUTRAL' ? 'Neutral' : undefined} />
-          </span>
+          <DirectionPill direction={week.direction} size="sm" label={horizonCall(week)} />
         ) : forecast?.isError ? (
           <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-            unavailable
+            در دسترس نیست
           </span>
         ) : (
           <DsSkeleton width={96} height={20} className="rounded-full" />
         )}
       </div>
+      {week && (
+        <div className="mt-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+          {callChance(week.direction, week.prob_up)}
+          {forecast?.forecast?.signal.reliability === 'No proven edge' && ' · بدون برتری اثبات‌شده'}
+        </div>
+      )}
     </Link>
   );
 };

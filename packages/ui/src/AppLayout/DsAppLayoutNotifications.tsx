@@ -33,7 +33,7 @@ export const DsAppLayoutNotifications = ({ count = 0, onClick }: DsAppLayoutNoti
         {count > 0 ? (
           <DsBox
             bg="textPrimary"
-            className="ml-[-10px] mt-[-18px] flex h-4 w-4 items-center justify-center rounded-full"
+            className="-ms-[10px] mt-[-18px] flex h-4 w-4 items-center justify-center rounded-full"
           >
             <DsTypography color="textMuted200" variant="caption">
               {count}

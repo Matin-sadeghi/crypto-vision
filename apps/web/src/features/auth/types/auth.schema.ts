@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 export const authLoginSchema = z.object({
-  email: z.email().trim(),
-  password: z.string().min(8, 'The password must be at least 8 characters long'),
+  email: z.email('ایمیل معتبر وارد کنید').trim(),
+  password: z.string().min(8, 'رمز عبور باید حداقل ۸ کاراکتر باشد'),
 });
 
 export type AuthLoginFormData = z.infer<typeof authLoginSchema>;

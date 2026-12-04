@@ -1,27 +1,26 @@
 'use client';
 
-import { DsTypography } from '@crypto/ui';
 import { ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react';
 
 import type { Forecast } from '../types';
-import { formatPct } from '../utils';
+import { formatNumber, formatPct, RELIABILITY_LABEL, SIGNAL_LABEL } from '../utils';
 import { SectionCard } from './primitives';
 
 const RELIABILITY = {
   'Proven edge': {
     icon: ShieldCheck,
     color: 'var(--color-success)',
-    text: 'In the walk-forward backtest these probabilities scored clearly better than always guessing the base rate.',
+    text: 'در آزمون روی گذشته، احتمال‌های این مدل برای این ارز به‌طور محسوسی بهتر از حدس ساده بوده است. باز هم تضمینی برای آینده نیست.',
   },
   'Slight edge': {
     icon: ShieldQuestion,
     color: 'var(--color-warning)',
-    text: 'The backtest shows a small advantage over the base rate. Treat it as a tilt, not a call.',
+    text: 'در آزمون روی گذشته فقط برتری خیلی کمی نسبت به حدس ساده دیده شد. آن را یک تمایل ضعیف ببینید، نه یک پیش‌بینی مطمئن.',
   },
   'No proven edge': {
     icon: ShieldAlert,
-    color: 'var(--color-text-secondary)',
-    text: 'Out of sample, this model has not beaten the base rate for this coin, so its probabilities are pulled close to 50%. The price ranges are still useful for sizing risk.',
+    color: 'var(--color-danger)',
+    text: 'در آزمون روی گذشته، این مدل برای این ارز از حدس ساده (شیر یا خط) بهتر نبوده است؛ به همین دلیل احتمال‌ها نزدیک ۵۰٪ نگه داشته شده‌اند. روی جهت این پیش‌بینی حساب نکنید؛ بازه‌های قیمت برای فهم میزان ریسک مفیدترند.',
   },
 } as const;
 
@@ -33,57 +32,58 @@ export const SignalCard = ({ forecast }: { forecast: Forecast }) => {
   const rel = RELIABILITY[signal.reliability];
   const Icon = rel.icon;
   const pos = (Math.max(-100, Math.min(100, signal.score)) + 100) / 2;
+  const unreliable = signal.reliability === 'No proven edge';
 
   return (
-    <SectionCard title="AI signal" subtitle="Blend of all five horizons, weighted toward 1 week">
-      <div className="flex items-baseline gap-3">
-        <span className="text-3xl font-semibold" style={{ color: labelColor(signal.score) }}>
-          {signal.label}
+    <SectionCard title="جمع‌بندی هوش مصنوعی" subtitle="ترکیب هر پنج مدت، با وزن بیشتر برای ۷ روز">
+      <div className="flex flex-wrap items-baseline gap-3">
+        <span className="text-3xl font-bold" style={{ color: unreliable ? 'var(--color-text-secondary)' : labelColor(signal.score) }}>
+          {SIGNAL_LABEL[signal.label]}
         </span>
         <span className="tabular text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-          score {signal.score > 0 ? '+' : ''}
-          {signal.score.toFixed(0)}
+          امتیاز <bdi>{formatNumber(Math.round(signal.score))}</bdi> (در مقیاس منفی ۱۰۰ تا مثبت ۱۰۰)
         </span>
+        {unreliable && (
+          <span className="text-sm font-semibold" style={{ color: 'var(--color-danger)' }}>
+            (قابل اتکا نیست)
+          </span>
+        )}
       </div>
 
-      <div className="mt-4" aria-hidden>
+      <div className="mt-4" aria-hidden dir="ltr">
         <div
           className="relative h-2 rounded-full"
           style={{
             background:
               'linear-gradient(90deg, var(--chart-down), color-mix(in srgb, var(--chart-neutral) 60%, transparent) 50%, var(--chart-up))',
-            opacity: 0.85,
+            opacity: unreliable ? 0.4 : 0.85,
           }}
         >
           <div
             className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
-            style={{
-              left: `${pos}%`,
-              backgroundColor: 'var(--color-card-background)',
-              borderColor: 'var(--color-text-heading)',
-            }}
+            style={{ left: `${pos}%`, backgroundColor: 'var(--color-card-background)', borderColor: 'var(--color-text-heading)' }}
           />
         </div>
         <div className="mt-1.5 flex justify-between text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
-          <span>Bearish</span>
-          <span>Neutral</span>
-          <span>Bullish</span>
+          <span>نزولی</span>
+          <span>خنثی</span>
+          <span>صعودی</span>
         </div>
       </div>
 
-      <div
-        className="mt-5 flex gap-3 rounded-xl p-3"
-        style={{ backgroundColor: `color-mix(in srgb, ${rel.color} 9%, transparent)` }}
-      >
+      <div className="mt-5 flex gap-3 rounded-xl p-3" style={{ backgroundColor: `color-mix(in srgb, ${rel.color} 9%, transparent)` }}>
         <Icon className="mt-0.5 size-5 shrink-0" style={{ color: rel.color }} aria-hidden />
         <div>
-          <div className="text-sm font-semibold" style={{ color: rel.color }}>
-            {signal.reliability}
+          <div className="text-sm font-bold" style={{ color: rel.color }}>
+            میزان اعتبار: {RELIABILITY_LABEL[signal.reliability]}
           </div>
-          <DsTypography variant="caption" color="textSecondary" className="mt-1 leading-relaxed">
-            {rel.text} Brier skill {formatPct(signal.skill_score, 1)}, accuracy vs baseline{' '}
-            {formatPct(signal.accuracy_edge, 1)}.
-          </DsTypography>
+          <p className="mt-1 text-xs leading-6" style={{ color: 'var(--color-text-secondary)' }}>
+            {rel.text}
+          </p>
+          <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+            امتیاز مهارت (Brier): <bdi>{formatPct(signal.skill_score, 1)}</bdi> · دقت نسبت به حدس ساده:{' '}
+            <bdi>{formatPct(signal.accuracy_edge, 1)}</bdi>
+          </p>
         </div>
       </div>
     </SectionCard>

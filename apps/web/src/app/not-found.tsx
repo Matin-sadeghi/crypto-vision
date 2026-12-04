@@ -7,13 +7,13 @@ export default function NotFound() {
         404
       </DsTypography>
       <DsTypography as={'span'} color="textMuted300" variant="h1">
-        Page Not Found
+        صفحه پیدا نشد
       </DsTypography>
       <DsTypography as={'span'} color="textMuted300" variant="helperText">
-        The page you are looking for does not exist or mayhave been moved.
+        صفحه‌ای که دنبالش هستید وجود ندارد یا جابه‌جا شده است.
       </DsTypography>
       <DsCustomButton color="tertiary200" href="/" size="sm">
-        Back to Home
+        بازگشت به خانه
       </DsCustomButton>
     </DsBox>
   );

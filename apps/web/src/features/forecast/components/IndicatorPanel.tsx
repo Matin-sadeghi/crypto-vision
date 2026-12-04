@@ -17,13 +17,13 @@ import {
 } from 'recharts';
 
 import type { HistoryPoint, Technical } from '../types';
-import { formatDate } from '../utils';
+import { formatDate, formatNumber, TECH_STATE_LABEL, technicalText } from '../utils';
 import { ChartTooltipBox, LegendSwatch, SectionCard, TooltipRow } from './primitives';
 
 const STATE = {
-  bullish: { color: 'var(--chart-up)', icon: ArrowUpRight, text: 'Bullish' },
-  bearish: { color: 'var(--chart-down)', icon: ArrowDownRight, text: 'Bearish' },
-  neutral: { color: 'var(--chart-neutral)', icon: Minus, text: 'Neutral' },
+  bullish: { color: 'var(--chart-up)', icon: ArrowUpRight, text: TECH_STATE_LABEL.bullish },
+  bearish: { color: 'var(--chart-down)', icon: ArrowDownRight, text: TECH_STATE_LABEL.bearish },
+  neutral: { color: 'var(--chart-neutral)', icon: Minus, text: TECH_STATE_LABEL.neutral },
 } as const;
 
 const axisProps = {
@@ -40,7 +40,7 @@ const RsiTip = ({ active, payload }: TipProps) => {
   return (
     <ChartTooltipBox>
       <div className="mb-1 font-semibold">{formatDate(p.date, true)}</div>
-      <TooltipRow color="var(--chart-1)" label="RSI" value={p.rsi?.toFixed(1) ?? '—'} />
+      <TooltipRow color="var(--chart-1)" label="RSI" value={p.rsi === null ? '—' : formatNumber(p.rsi, 1)} />
     </ChartTooltipBox>
   );
 };
@@ -48,13 +48,13 @@ const RsiTip = ({ active, payload }: TipProps) => {
 const MacdTip = ({ active, payload }: TipProps) => {
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
-  const f = (v: number | null) => (v === null ? '—' : v.toPrecision(3));
+  const f = (v: number | null) => (v === null ? '—' : <bdi>{formatNumber(Number(v.toPrecision(3)), 8)}</bdi>);
   return (
     <ChartTooltipBox>
       <div className="mb-1 font-semibold">{formatDate(p.date, true)}</div>
       <TooltipRow color="var(--chart-1)" label="MACD" value={f(p.macd)} />
-      <TooltipRow color="var(--chart-2)" label="Signal" value={f(p.macd_signal)} />
-      <TooltipRow label="Histogram" value={f(p.macd_hist)} />
+      <TooltipRow color="var(--chart-2)" label="سیگنال" value={f(p.macd_signal)} />
+      <TooltipRow label="هیستوگرام" value={f(p.macd_hist)} />
     </ChartTooltipBox>
   );
 };
@@ -64,19 +64,22 @@ export const IndicatorPanel = ({ history, technicals }: { history: HistoryPoint[
   const ticks = useMemo(() => data.filter((_, i) => i % 20 === 0).map((d) => d.date), [data]);
 
   return (
-    <SectionCard title="Technical indicators" subtitle="Last 120 days, plus today's reading of each indicator">
+    <SectionCard
+      title="اندیکاتورهای تکنیکال"
+      subtitle="۱۲۰ روز اخیر، و وضعیت امروز هر اندیکاتور. اندیکاتورها به‌تنهایی پیش‌بینی نیستند؛ فقط وضعیت فعلی بازار را توصیف می‌کنند."
+    >
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-5">
           <div>
             <div className="mb-1 flex items-center justify-between">
               <span className="text-xs font-semibold" style={{ color: 'var(--color-text-heading)' }}>
-                RSI (14)
+                RSI (۱۴)
               </span>
               <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
-                above 70 overbought · below 30 oversold
+                بالای ۷۰ اشباع خرید · زیر ۳۰ اشباع فروش
               </span>
             </div>
-            <div className="h-[130px]">
+            <div className="h-[130px]" dir="ltr">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={data} syncId="indicators" margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -84,7 +87,7 @@ export const IndicatorPanel = ({ history, technicals }: { history: HistoryPoint[
                   <ReferenceLine y={70} stroke="var(--chart-axis)" />
                   <ReferenceLine y={30} stroke="var(--chart-axis)" />
                   <XAxis dataKey="date" hide />
-                  <YAxis domain={[0, 100]} ticks={[30, 50, 70]} width={32} {...axisProps} />
+                  <YAxis domain={[0, 100]} ticks={[30, 50, 70]} tickFormatter={(v: number) => formatNumber(v)} width={32} {...axisProps} />
                   <Line dataKey="rsi" stroke="var(--chart-1)" strokeWidth={2} dot={false} isAnimationActive={false} />
                   <Tooltip
                     content={(p) => <RsiTip active={p.active} payload={p.payload as unknown as TipProps['payload']} />}
@@ -98,15 +101,15 @@ export const IndicatorPanel = ({ history, technicals }: { history: HistoryPoint[
           <div>
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold" style={{ color: 'var(--color-text-heading)' }}>
-                MACD (12, 26, 9)
+                MACD (۱۲، ۲۶، ۹)
               </span>
               <span className="flex gap-3">
                 <LegendSwatch color="var(--chart-1)" label="MACD" />
-                <LegendSwatch color="var(--chart-2)" label="Signal" />
-                <LegendSwatch color="var(--chart-neutral)" label="Histogram" kind="area" />
+                <LegendSwatch color="var(--chart-2)" label="سیگنال" />
+                <LegendSwatch color="var(--chart-neutral)" label="هیستوگرام" kind="area" />
               </span>
             </div>
-            <div className="h-[150px]">
+            <div className="h-[150px]" dir="ltr">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={data} syncId="indicators" margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -144,14 +147,15 @@ export const IndicatorPanel = ({ history, technicals }: { history: HistoryPoint[
           {technicals.map((t) => {
             const s = STATE[t.state];
             const Icon = s.icon;
+            const txt = technicalText(t);
             return (
               <li key={t.key} className="flex items-start justify-between gap-3 py-2.5" style={{ borderColor: 'var(--color-border)' }}>
                 <div className="min-w-0">
                   <div className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
-                    {t.label}
+                    {txt.label}
                   </div>
                   <div className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                    {t.note}
+                    {txt.note}
                   </div>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-semibold" style={{ color: s.color }}>

@@ -33,7 +33,7 @@ export const DsAppLayoutUserMenu = ({
         <DsBox className="sr-only">Open user menu</DsBox>
         <DsAvatar src={avatarUrl} className="size-8" />
         <DsBox className="flex cursor-pointer items-center">
-          <DsBox className="ml-2 flex flex-col items-start">
+          <DsBox className="ms-2 flex flex-col items-start">
             <DsTypography variant="helperText" color="textPrimary" className="font-medium">
               {displayName}
             </DsTypography>
@@ -44,7 +44,7 @@ export const DsAppLayoutUserMenu = ({
             ) : null}
           </DsBox>
           <DsBox color="textPrimary">
-            <ChevronDownIcon aria-hidden="true" className="ml-2" size={20} strokeWidth={2} />
+            <ChevronDownIcon aria-hidden="true" className="ms-2" size={20} strokeWidth={2} />
           </DsBox>
         </DsBox>
       </MenuButton>
@@ -55,7 +55,7 @@ export const DsAppLayoutUserMenu = ({
           borderColor: 'var(--border-card)',
           boxShadow: 'var(--shadow-card)',
         }}
-        className="absolute right-0 z-10 mt-2.5 w-32 origin-top-right rounded-md border py-2 transition focus:outline-hidden data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+        className="absolute end-0 z-10 mt-2.5 w-32 origin-top-right rounded-md border py-2 transition focus:outline-hidden data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
       >
         {items.map((item) => (
           <MenuItem key={item.name}>
@@ -64,7 +64,7 @@ export const DsAppLayoutUserMenu = ({
                 type="button"
                 disabled={isLogoutPending}
                 onClick={onLogout}
-                className="flex w-full items-center gap-2 border-0 bg-transparent px-5 py-2 text-left data-focus:bg-[var(--color-tertiary-50)] data-focus:outline-hidden disabled:opacity-50"
+                className="flex w-full items-center gap-2 border-0 bg-transparent px-5 py-2 text-start data-focus:bg-[var(--color-tertiary-50)] data-focus:outline-hidden disabled:opacity-50"
               >
                 <DsTypography variant="helperText" color="textPrimary" className="font-medium">
                   {item.name}

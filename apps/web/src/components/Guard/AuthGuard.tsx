@@ -9,7 +9,7 @@ export const AuthGuard = ({ children }: { children: React.ReactNode }) => {
     <>
       {!user && (
         <DsBox bg={'background'} className="flex min-h-dvh items-center justify-center">
-          <DsTypography>Loading...</DsTypography>
+          <DsTypography>در حال بارگذاری…</DsTypography>
         </DsBox>
       )}
       <div hidden={!user} className="contents">

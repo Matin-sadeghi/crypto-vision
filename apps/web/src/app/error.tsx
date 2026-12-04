@@ -32,17 +32,17 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         </svg>
       </div>
 
-      <p className="mt-6 text-sm font-medium text-red-600 dark:text-red-400">Unexpected Error</p>
+      <p className="mt-6 text-sm font-medium text-red-600 dark:text-red-400">خطای غیرمنتظره</p>
 
-      <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Something went wrong!</h1>
+      <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">مشکلی پیش آمد</h1>
 
       <p className="mt-3 max-w-md text-sm leading-7 text-gray-600 dark:text-gray-400 sm:text-base">
-        We encountered an unexpected problem while processing your request. Please try again.
+        در پردازش درخواست شما مشکلی پیش آمد. لطفاً دوباره تلاش کنید.
       </p>
 
       {error.digest && (
         <p className="mt-3 text-xs text-gray-500" dir="ltr">
-          Error ID: {error.digest}
+          شناسه خطا: {error.digest}
         </p>
       )}
 
@@ -51,7 +51,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         onClick={reset}
         className="mt-8 inline-flex min-h-11 items-center justify-center rounded-xl bg-gray-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-500 focus-visible:ring-offset-2 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
       >
-        Try Again
+        تلاش دوباره
       </button>
     </main>
   );

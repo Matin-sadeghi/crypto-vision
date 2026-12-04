@@ -11,7 +11,7 @@ export const ConsoleUserMenu = () => {
     <DsAppLayoutUserMenu
       displayName={
         isLoading
-          ? 'Loading...'
+          ? 'در حال بارگذاری…'
           : [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.email
       }
       items={USER_NAVIGATION}

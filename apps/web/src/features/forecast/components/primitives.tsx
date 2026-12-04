@@ -2,11 +2,11 @@
 
 import { DsCustomCard, DsTypography } from '@crypto/ui';
 import clsx from 'clsx';
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, ShieldAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { Direction } from '../types';
-import { changeColor, directionColor, formatPct } from '../utils';
+import { changeColor, DIRECTION_LABEL, directionColor, formatPct } from '../utils';
 
 export const SectionCard = ({
   title,
@@ -26,12 +26,12 @@ export const SectionCard = ({
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {title && (
-            <DsTypography as="h2" variant="h5" color="textHeading" className="font-semibold">
+            <DsTypography as="h2" variant="h5" color="textHeading" className="font-bold">
               {title}
             </DsTypography>
           )}
           {subtitle && (
-            <DsTypography variant="helperText" color="textSecondary" className="mt-1">
+            <DsTypography variant="helperText" color="textSecondary" className="mt-1.5 leading-6">
               {subtitle}
             </DsTypography>
           )}
@@ -59,15 +59,14 @@ export const ChangeText = ({
       style={{ color: changeColor(value) }}
     >
       <Icon className="size-3.5 shrink-0" aria-hidden />
-      {formatPct(value, digits)}
+      <bdi>{formatPct(value, digits)}</bdi>
     </span>
   );
 };
 
-const DIRECTION_TEXT: Record<Direction, string> = {
-  UP: 'Up',
-  DOWN: 'Down',
-  NEUTRAL: 'No clear edge',
+export const DirectionIcon = ({ direction, className }: { direction: Direction; className?: string }) => {
+  const Icon = direction === 'UP' ? ArrowUpRight : direction === 'DOWN' ? ArrowDownRight : Minus;
+  return <Icon className={className} aria-hidden />;
 };
 
 export const DirectionPill = ({
@@ -79,7 +78,6 @@ export const DirectionPill = ({
   size?: 'sm' | 'md';
   label?: string;
 }) => {
-  const Icon = direction === 'UP' ? ArrowUpRight : direction === 'DOWN' ? ArrowDownRight : Minus;
   const color = directionColor(direction);
   return (
     <span
@@ -89,8 +87,8 @@ export const DirectionPill = ({
       )}
       style={{ color, backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)` }}
     >
-      <Icon className={size === 'sm' ? 'size-3' : 'size-3.5'} aria-hidden />
-      {label ?? DIRECTION_TEXT[direction]}
+      <DirectionIcon direction={direction} className={size === 'sm' ? 'size-3' : 'size-3.5'} />
+      {label ?? DIRECTION_LABEL[direction]}
     </span>
   );
 };
@@ -157,13 +155,13 @@ export const StatTile = ({
       </DsTypography>
       {accent}
     </div>
-    <div className="mt-2 text-2xl font-semibold" style={{ color: 'var(--color-text-heading)' }}>
+    <div className="mt-2 text-2xl font-bold" style={{ color: 'var(--color-text-heading)' }}>
       {value}
     </div>
     {hint && (
-      <DsTypography variant="caption" color="textMuted" className="mt-1.5">
+      <div className="mt-1.5 text-xs leading-5" style={{ color: 'var(--color-text-muted)' }}>
         {hint}
-      </DsTypography>
+      </div>
     )}
   </DsCustomCard>
 );
@@ -190,10 +188,7 @@ export const LegendSwatch = ({
         style={{ backgroundColor: `color-mix(in srgb, ${color} 35%, transparent)` }}
       />
     ) : (
-      <span
-        className="inline-block w-4"
-        style={{ borderTop: `2px ${dashed ? 'dashed' : 'solid'} ${color}` }}
-      />
+      <span className="inline-block w-4" style={{ borderTop: `2px ${dashed ? 'dashed' : 'solid'} ${color}` }} />
     );
   const content = (
     <>
@@ -217,12 +212,14 @@ export const LegendSwatch = ({
   );
 };
 
+/** 0% … 100% bar with the 50% mark in the middle; always drawn left-to-right. */
 export const ProbabilityBar = ({ prob }: { prob: number }) => {
   const color = prob >= 0.5 ? 'var(--chart-up)' : 'var(--chart-down)';
   const left = Math.min(prob, 0.5) * 100;
   const width = Math.abs(prob - 0.5) * 100;
   return (
     <div
+      dir="ltr"
       className="relative h-1.5 w-full overflow-hidden rounded-full"
       style={{ backgroundColor: 'var(--chart-grid)' }}
       aria-hidden
@@ -233,15 +230,20 @@ export const ProbabilityBar = ({ prob }: { prob: number }) => {
   );
 };
 
-export const Pill = ({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'info' | 'warning' | 'success' }) => {
-  const color =
-    tone === 'info'
-      ? 'var(--color-info)'
-      : tone === 'warning'
-        ? 'var(--color-warning)'
-        : tone === 'success'
-          ? 'var(--color-success)'
-          : 'var(--color-text-secondary)';
+export const Pill = ({
+  children,
+  tone = 'neutral',
+}: {
+  children: ReactNode;
+  tone?: 'neutral' | 'info' | 'warning' | 'success' | 'danger';
+}) => {
+  const color = {
+    info: 'var(--color-info)',
+    warning: 'var(--color-warning)',
+    success: 'var(--color-success)',
+    danger: 'var(--color-danger)',
+    neutral: 'var(--color-text-secondary)',
+  }[tone];
   return (
     <span
       className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
@@ -254,7 +256,8 @@ export const Pill = ({ children, tone = 'neutral' }: { children: ReactNode; tone
 
 export const ChartTooltipBox = ({ children }: { children: ReactNode }) => (
   <div
-    className="min-w-44 rounded-lg border px-3 py-2 text-xs shadow-lg"
+    dir="rtl"
+    className="min-w-48 rounded-lg border px-3 py-2 text-xs shadow-lg"
     style={{
       backgroundColor: 'var(--color-card-background)',
       borderColor: 'var(--color-border)',
@@ -265,20 +268,50 @@ export const ChartTooltipBox = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
-export const TooltipRow = ({
-  color,
-  label,
-  value,
-}: {
-  color?: string;
-  label: ReactNode;
-  value: ReactNode;
-}) => (
+export const TooltipRow = ({ color, label, value }: { color?: string; label: ReactNode; value: ReactNode }) => (
   <div className="flex items-center justify-between gap-4 py-0.5">
     <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--color-text-secondary)' }}>
       {color && <span className="inline-block size-2 rounded-full" style={{ backgroundColor: color }} />}
       {label}
     </span>
     <span className="tabular font-medium">{value}</span>
+  </div>
+);
+
+/** Price range written as words so it reads correctly in RTL: «بین A تا B» */
+export const PriceRange = ({ low, high, format }: { low: number; high: number; format: (v: number) => string }) => (
+  <span className="tabular">
+    بین <bdi>{format(low)}</bdi> تا <bdi>{format(high)}</bdi>
+  </span>
+);
+
+/**
+ * Always-visible risk warning. Real money is at stake, so it states plainly what the
+ * model has (not) shown and must not be dismissable.
+ */
+export const RiskBanner = ({ provenEdge }: { provenEdge: boolean | null }) => (
+  <div
+    role="alert"
+    className="flex gap-3 rounded-2xl border-2 p-4"
+    style={{
+      borderColor: 'color-mix(in srgb, var(--color-danger) 45%, transparent)',
+      backgroundColor: 'color-mix(in srgb, var(--color-danger) 7%, var(--color-card-background))',
+    }}
+  >
+    <ShieldAlert className="mt-0.5 size-6 shrink-0" style={{ color: 'var(--color-danger)' }} aria-hidden />
+    <div className="space-y-1.5 text-sm leading-7" style={{ color: 'var(--color-text-primary)' }}>
+      <p className="font-bold" style={{ color: 'var(--color-danger)' }}>
+        هشدار مهم: این صفحه توصیه‌ی خرید یا فروش نیست.
+      </p>
+      <p>
+        {provenEdge === false &&
+          'در آزمون روی داده‌های گذشته، این مدل در پیش‌بینی جهت قیمت بهتر از «شیر یا خط» عمل نکرده است. '}
+        {provenEdge === true &&
+          'این مدل در آزمون روی گذشته کمی بهتر از «شیر یا خط» بوده، اما عملکرد گذشته هیچ تضمینی برای آینده نیست. '}
+        بازار ارز دیجیتال بسیار پرنوسان است و حتی پیش‌بینی‌های «صعودی» ممکن است با ضرر سنگین همراه شوند. هرگز پولی را
+        که توان از دست دادنش را ندارید (پول اجاره، درمان، بدهی یا قرض) وارد این بازار نکنید و تصمیم مالی را فقط بر اساس
+        این صفحه نگیرید.
+      </p>
+    </div>
   </div>
 );

@@ -1,10 +1,10 @@
 export const WORDS = {
   DASHBOARD: {
-    TITLE: 'Title',
-    DESCRIPTION: 'lorem',
+    TITLE: 'کریپتو ویژن',
+    DESCRIPTION: 'کریپتو ویژن',
   },
   WORKSPACE: {
-    TITLE: 'Workspace',
+    TITLE: 'فضای کار',
     DESCRIPTION: 'lorem',
   },
 };
