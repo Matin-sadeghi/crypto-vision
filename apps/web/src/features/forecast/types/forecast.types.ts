@@ -99,6 +99,23 @@ export type Technical = {
   percentile?: number;
 };
 
+export type ChartPattern = {
+  key: string;
+  /** What technical-analysis books expect after the pattern. */
+  expected: Direction;
+  /** event = a one-off signal (counted once); state = a condition that persists. */
+  kind: 'event' | 'state';
+  active: boolean;
+  last_seen: string | null;
+  occurrences: number;
+  /** Share of past occurrences where the books' call came true 7 days later. */
+  hit_rate: number | null;
+  /** How often the same thing happened on an ordinary day. */
+  base_rate: number | null;
+  avg_return: number | null;
+  verdict: 'works' | 'no_better' | 'opposite' | 'too_few';
+};
+
 export type BacktestPoint = {
   date: string;
   prob_up: number;
@@ -121,6 +138,8 @@ export type Forecast = {
   path: PathPoint[];
   signal: Signal;
   drivers: Driver[];
+  /** Added in model 3.0. */
+  patterns?: ChartPattern[];
   backtest: Record<string, BacktestPoint[]>;
 };
 

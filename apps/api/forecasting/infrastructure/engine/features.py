@@ -3,6 +3,8 @@
 import numpy as np
 import pandas as pd
 
+from .patterns import calendar_features, pattern_features
+
 
 def _rsi(close: pd.Series, n: int = 14) -> pd.Series:
     delta = close.diff()
@@ -123,6 +125,12 @@ def build_features(df: pd.DataFrame, market: pd.DataFrame | None = None) -> pd.D
         f["rel_ret_30"] = f["ret_30"] - f["mkt_ret_30"]
         f["mkt_corr_30"] = daily.rolling(30).corr(mlog.diff())
 
+    # chart patterns (candles, structure, support/resistance, breakouts, divergence,
+    # ADX, Ichimoku, squeeze, double tops/bottoms) and calendar / halving cycle.
+    # Added in v3 after a walk-forward comparison on 8 coins: they improved the
+    # out-of-sample Brier score in both a 40% and a 60% test window.
+    f = pd.concat([f, pattern_features(df), calendar_features(df)], axis=1)
+
     return f.replace([np.inf, -np.inf], np.nan)
 
 
@@ -175,4 +183,38 @@ FEATURE_LABELS = {
     "rel_ret_7": "Strength vs BTC (7d)",
     "rel_ret_30": "Strength vs BTC (30d)",
     "mkt_corr_30": "Correlation with BTC (30d)",
+    "cdl_body": "Today's candle body",
+    "cdl_upper_wick": "Upper wick",
+    "cdl_lower_wick": "Lower wick",
+    "cdl_engulf_5": "Engulfing candles (5d)",
+    "cdl_hammer_star_5": "Hammers vs shooting stars (5d)",
+    "cdl_doji_5": "Doji candles (5d)",
+    "cdl_soldiers_crows": "Three soldiers / crows",
+    "streak": "Up/down day streak",
+    "struct_hh": "Higher / lower highs",
+    "struct_hl": "Higher / lower lows",
+    "struct_trend": "Market structure",
+    "dist_swing_hi_atr": "Distance from last swing high",
+    "dist_swing_lo_atr": "Distance from last swing low",
+    "sr_resist_5pct": "Resistance levels overhead",
+    "sr_support_5pct": "Support levels below",
+    "breakout_20": "20-day breakout",
+    "breakout_55": "55-day breakout",
+    "breakout_20_vol": "Breakout on volume",
+    "rsi_divergence_10": "RSI divergence",
+    "adx": "Trend strength (ADX)",
+    "di_spread": "Directional movement (+DI vs -DI)",
+    "adx_trend": "Directional trend strength",
+    "ichi_cloud": "Price vs Ichimoku cloud",
+    "ichi_tk": "Ichimoku tenkan vs kijun",
+    "squeeze_days": "Volatility squeeze",
+    "bb_width_pctile": "Bollinger width percentile",
+    "days_since_cross": "Time since 50/200 cross",
+    "drawdown_ath": "Distance from all-time high",
+    "double_top_bottom": "Double top / bottom",
+    "weekend": "Weekend",
+    "dow_sin": "Day of week",
+    "dow_cos": "Day of week",
+    "halving_phase_sin": "Halving cycle phase",
+    "halving_phase_cos": "Halving cycle phase",
 }

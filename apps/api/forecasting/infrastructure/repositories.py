@@ -32,6 +32,12 @@ class DjangoForecastRepository:
             data = asdict(record)
             data.pop("id")
             key = {k: data.pop(k) for k in ("symbol", "horizon", "base_date", "model_version")}
+            # One official call per coin, day and horizon: the first one stands. A newer
+            # model version must not add a second (possibly luckier) call for the same day.
+            if Prediction.objects.filter(
+                symbol=key["symbol"], horizon=key["horizon"], base_date=key["base_date"]
+            ).exclude(model_version=key["model_version"]).exists():
+                continue
             try:
                 Prediction.objects.get_or_create(**key, defaults=data)
             except IntegrityError:  # saved concurrently by another request

@@ -22,6 +22,7 @@ import {
   horizonLabel,
 } from '../utils';
 import { BacktestPanel } from './BacktestPanel';
+import { PatternPanel } from './PatternPanel';
 import { DriversChart } from './DriversChart';
 import { HorizonLadder } from './HorizonLadder';
 import { IndicatorPanel } from './IndicatorPanel';
@@ -332,6 +333,8 @@ export const AssetForecastView = ({ symbol }: { symbol: string }) => {
         <SignalCard forecast={forecast} />
         <DriversChart drivers={forecast.drivers} />
       </div>
+
+      <PatternPanel patterns={forecast.patterns} symbol={sym} />
 
       <BacktestPanel forecast={forecast} horizon={horizon} />
 

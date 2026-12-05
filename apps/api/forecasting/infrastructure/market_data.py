@@ -14,7 +14,9 @@ logger = logging.getLogger(__name__)
 # (connect, read) seconds: a source that cannot be reached should fail fast.
 REQUEST_TIMEOUT = (4, 20)
 CANDLE_CACHE_SECONDS = 10 * 60
-DEFAULT_HISTORY_DAYS = 2000
+# All the history the exchanges have (back to 2017 for BTC/ETH): in a walk-forward test on
+# identical days, the longer history cut the worst-case error and helped every horizon >= 3d.
+DEFAULT_HISTORY_DAYS = 4000
 COLUMNS = ["date", "open", "high", "low", "close", "volume"]
 
 

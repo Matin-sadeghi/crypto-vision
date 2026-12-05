@@ -7,6 +7,7 @@ import pandas as pd
 
 from .engine import model as engine
 from .engine.features import indicator_series
+from .engine.patterns import pattern_report
 
 HISTORY_DAYS = 365
 BACKTEST_POINTS = 400
@@ -162,6 +163,7 @@ class EngineForecaster:
             "horizons": horizons,
             "path": _path(out.base_date, out.base_price, out.horizons),
             "signal": _signal(horizons),
+            "patterns": pattern_report(candles),
             "drivers": [{**d, "value": _f(d["value"]), "impact": _f(d["impact"], 4)} for d in out.drivers],
             "backtest": {
                 str(h.horizon): h.backtest_points[-BACKTEST_POINTS:] for h in out.horizons

@@ -107,11 +107,18 @@ The `forecasting` Django app (backend) and `features/forecast` (frontend) turn d
 into multi-horizon forecasts (1, 3, 7, 14, 30 days): chance of going up, a median price and
 50%/80%/90% price ranges, scored by a purged walk-forward backtest.
 
+Model 3.0 adds classic chart patterns (candlesticks, market structure, support/resistance,
+breakouts, RSI divergence, ADX, Ichimoku, squeeze, double tops/bottoms) and the halving
+cycle as features, and trains on all available history. Each coin page also shows which
+patterns are on the chart today and how often each one actually came true for that coin.
+Funding rates, futures basis, taker flow and the Fear & Greed index were tested and left
+out: they did not improve the out-of-sample score.
+
 ```bash
 cd apps/api
 .venv/bin/pip install -r requirements.txt   # numpy, pandas, scikit-learn, requests
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py run_forecasts    # precompute today's forecasts (~15 s per coin)
+.venv/bin/python manage.py run_forecasts    # precompute today's forecasts (~30 s per coin)
 .venv/bin/python manage.py import_legacy_predictions /path/to/predictions.csv  # optional
 ```
 

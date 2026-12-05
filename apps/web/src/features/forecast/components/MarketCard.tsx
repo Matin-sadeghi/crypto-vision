@@ -112,7 +112,7 @@ export const MarketCard = ({ market, forecast }: { market: MarketSummary; foreca
       {week && (
         <div className="mt-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
           {callChance(week.direction, week.prob_up)}
-          {forecast?.forecast?.signal.reliability === 'No proven edge' && ' · بدون برتری اثبات‌شده'}
+          {forecast?.forecast?.signal.reliability === 'No proven edge' && ' · بدون برتری معنادار'}
         </div>
       )}
     </Link>

@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
@@ -66,6 +66,24 @@ class EngineTests(SimpleTestCase):
             self.assertGreater(h.metrics["start_date"], "2024-01-01")
 
 
+class PatternTests(SimpleTestCase):
+    def test_patterns_do_not_look_ahead(self):
+        # Appending future days must not change any earlier value.
+        from forecasting.infrastructure.engine.patterns import pattern_events, pattern_features
+
+        full = random_walk(days=700, seed=5).set_index("date")
+        cut = full.iloc[:500]
+        pd.testing.assert_frame_equal(pattern_features(full).iloc[:500], pattern_features(cut))
+        pd.testing.assert_frame_equal(pattern_events(full).iloc[:500], pattern_events(cut))
+
+    def test_no_pattern_works_on_pure_noise(self):
+        from forecasting.infrastructure.engine.patterns import PATTERNS, pattern_report
+
+        report = pattern_report(random_walk(days=1500, seed=6))
+        self.assertEqual({r["key"] for r in report}, set(PATTERNS))
+        self.assertFalse([r["key"] for r in report if r["verdict"] in ("works", "opposite")])
+
+
 class CountingForecaster(EngineForecaster):
     calls = 0
 
@@ -113,6 +131,22 @@ class UseCaseTests(TestCase):
         self.assertEqual(Prediction.objects.get(horizon=30).status, "pending")
         self.assertEqual(result["summary"]["resolved"], 1)
         self.assertEqual(result["summary"]["pending"], 1)
+
+
+    def test_first_call_for_a_day_stands_across_model_versions(self):
+        from forecasting.domain.entities import PredictionRecord
+
+        def rec(version, prob):
+            return PredictionRecord(
+                symbol="BTC", horizon=7, base_date=date(2026, 1, 1), base_price=100.0,
+                target_date=date(2026, 1, 8), prob_up=prob, direction="UP", median_price=None,
+                low_price=None, high_price=None, model_version=version,
+            )
+
+        repo = DjangoForecastRepository()
+        repo.save_predictions([rec("2.0", 0.6)])
+        repo.save_predictions([rec("3.0", 0.4)])
+        self.assertEqual(list(Prediction.objects.values_list("model_version", flat=True)), ["2.0"])
 
 
 class ApiTests(TestCase):

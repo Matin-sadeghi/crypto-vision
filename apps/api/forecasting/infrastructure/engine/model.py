@@ -1,7 +1,8 @@
 """
 Multi-horizon, calibrated forecaster.
 
-For each horizon h (days), from technical features at day t:
+For each horizon h (days), from features at day t (momentum, trend, volatility,
+volume, BTC context, classic chart patterns and the calendar / halving cycle):
 
   1. Direction: an ensemble of a gradient-boosted classifier and a regularised
      logistic regression estimates P(close[t+h] > close[t]).
@@ -10,7 +11,8 @@ For each horizon h (days), from technical features at day t:
   3. Calibration: crypto returns are mostly noise, so raw model outputs are
      over-confident. Both outputs are shrunk toward "no edge" by a factor learned
      on out-of-sample predictions: a model that has not earned confidence in the
-     backtest does not get to show it.
+     backtest does not get to show it. The factor is also capped by what the most
+     recent fold alone supports, so confidence earned in an old regime is dropped.
   4. Range: the spread of outcomes comes from the out-of-sample residuals of the
      calibrated median (split-conformal), so an 80% band is meant to contain the
      outcome ~80% of the time, and the backtest reports how often it actually did.
@@ -35,7 +37,7 @@ from forecasting.application.errors import NotEnoughHistoryError
 
 from .features import FEATURE_LABELS, build_features, daily_volatility, horizon_volatility
 
-MODEL_VERSION = "2.0"
+MODEL_VERSION = "3.0"
 HORIZONS = (1, 3, 7, 14, 30)
 QUANTILES = (0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95)
 MIN_TRAIN_ROWS = 365
@@ -115,6 +117,33 @@ class _Calibration:
         return np.clip(base + self.prob_shrink * (p_raw - base), 0.01, 0.99)
 
 
+CONSERVATIVE_CALIBRATION = True
+
+
+def _learn_calibration(folds: list[dict]) -> _Calibration:
+    """Shrinkage learned on all earlier folds, capped by what the most recent fold alone supports.
+
+    A model that was useful years ago but not lately must not keep its confidence:
+    markets change regime, and an over-confident wrong call is the costliest error.
+    """
+    def cat(key, fs):
+        return np.concatenate([f[key] for f in fs])
+
+    cal = _Calibration.learn(cat("p", folds), cat("base", folds), cat("y", folds),
+                             cat("z_hat", folds), cat("z", folds))
+    if CONSERVATIVE_CALIBRATION and len(folds) >= 2:
+        last = folds[-1]
+        recent = _Calibration.learn(last["p"], last["base"], last["y"], last["z_hat"], last["z"])
+        if recent.prob_shrink < cal.prob_shrink:
+            cal.prob_shrink = recent.prob_shrink
+        if recent.median_shrink < cal.median_shrink:
+            # residuals were measured around the old median: re-measure them
+            all_z, all_zh = cat("z", folds), cat("z_hat", folds)
+            cal.median_shrink = recent.median_shrink
+            cal.residuals = all_z - cal.median_shrink * all_zh
+    return cal
+
+
 @dataclass
 class HorizonResult:
     horizon: int
@@ -163,8 +192,7 @@ def _horizon(X: pd.DataFrame, close: pd.Series, h: int, dates) -> HorizonResult:
     scored = {k: [] for k in ("pos", "p", "p_raw", "base", "y", "r", "med", "covered")}
     for i in range(1, len(folds)):
         prior, cur = folds[:i], folds[i]
-        cal = _Calibration.learn(cat("p", prior), cat("base", prior), cat("y", prior),
-                                 cat("z_hat", prior), cat("z", prior))
+        cal = _learn_calibration(prior)
         lo, hi = np.quantile(cal.residuals, [0.1, 0.9])
         zm = cal.median_shrink * cur["z_hat"]
         scored["pos"].append(cur["pos"])
@@ -213,8 +241,7 @@ def _horizon(X: pd.DataFrame, close: pd.Series, h: int, dates) -> HorizonResult:
     ]
 
     # ---- final: calibrate on all folds, train on everything, predict the last closed day ----
-    cal = _Calibration.learn(cat("p", folds), cat("base", folds), cat("y", folds),
-                             cat("z_hat", folds), cat("z", folds))
+    cal = _learn_calibration(folds)
     final = _fit(Xl, yl, zl)
     p_now, z_now = final.predict(X.iloc[[-1]])
     base_now = float(yl.mean())
