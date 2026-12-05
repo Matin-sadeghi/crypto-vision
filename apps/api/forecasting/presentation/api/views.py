@@ -95,3 +95,57 @@ class AssetCatalogView(APIView):
             [{"symbol": a.symbol, "name": a.name} for a in supported_assets()],
             message="Assets retrieved.",
         )
+
+
+# ============================================================== v4 ML system
+def _ml(fn, message):
+    from forecasting.application.catalog import get_asset  # noqa: F401  (validates symbols below)
+    try:
+        return success_response(fn(), message=message)
+    except UnknownSymbolError as exc:
+        return error_response(str(exc), status_code=status.HTTP_404_NOT_FOUND)
+    except (FileNotFoundError, RuntimeError) as exc:
+        return error_response(f"ML data not ready: {exc}. Run collect_data and train_ml_model.",
+                              status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+class MLOverviewView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: ApiResponseSerializer}, summary="v4: 7-day forecast for every coin")
+    def get(self, request):
+        from forecasting.ml import api
+        return _ml(api.overview, "Overview ready.")
+
+
+class MLAssetView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: ApiResponseSerializer, 404: ApiErrorResponseSerializer},
+                   summary="v4: full analysis of one coin (forecasts, context, drivers, data freshness)")
+    def get(self, request, symbol: str):
+        from forecasting.application.catalog import get_asset
+        from forecasting.ml import api
+
+        def run():
+            return api.asset_payload(get_asset(symbol).symbol)
+        return _ml(run, "Analysis ready.")
+
+
+class MLPerformanceView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: ApiResponseSerializer},
+                   summary="v4: live performance (7/30/90/180 days), backtest, ablation, model versions")
+    def get(self, request):
+        from forecasting.ml import api
+        return _ml(api.performance_payload, "Performance ready.")
+
+
+class MLCoverageView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(responses={200: ApiResponseSerializer}, summary="v4: data sources, coverage and events")
+    def get(self, request):
+        from forecasting.ml import api
+        return _ml(api.coverage_payload, "Coverage ready.")

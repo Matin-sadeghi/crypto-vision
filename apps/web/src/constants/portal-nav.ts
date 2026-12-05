@@ -1,5 +1,5 @@
 import type { DsNavSectionConfig } from '@crypto/ui';
-import { BrainCircuit, ChartLine, FileText, HomeIcon, IdCard, UsersRound } from 'lucide-react';
+import { Activity, BrainCircuit, ChartLine, Database, FileText, Gauge, HomeIcon, IdCard, UsersRound } from 'lucide-react';
 import { ROUTES } from './routes';
 
 export const NAV_SECTIONS: DsNavSectionConfig[] = [
@@ -10,6 +10,9 @@ export const NAV_SECTIONS: DsNavSectionConfig[] = [
       { name: 'بازارها', href: ROUTES.DASHBOARD.MARKETS, icon: ChartLine },
       { name: 'دیده‌بان من', href: ROUTES.DASHBOARD.MY_WATCHLIST, icon: FileText },
       { name: 'تحلیل هوش مصنوعی', href: ROUTES.DASHBOARD.AI_ANALYSIS, icon: BrainCircuit },
+      { name: 'پیش‌بینی ۷ روزه (ML)', href: ROUTES.DASHBOARD.ML_ANALYSIS, icon: Activity },
+      { name: 'عملکرد واقعی مدل', href: ROUTES.DASHBOARD.ML_PERFORMANCE, icon: Gauge },
+      { name: 'منابع و کیفیت داده', href: ROUTES.DASHBOARD.ML_DATA, icon: Database },
       { name: 'اخبار و رویدادها', href: ROUTES.DASHBOARD.NEWS_EVENTS, icon: FileText },
     ],
   },

@@ -89,3 +89,5 @@ temp/
 # local files
 # =========================
 docs/research/notes-private.md
+# ML data store and model artifacts
+apps/api/data/

@@ -130,6 +130,31 @@ Pages: `/dashboard` (market overview, signal board, track record) and
 `/ai-analysis/<SYMBOL>` (price + forecast cone, horizons, indicators, backtest).
 API: `/api/v1/forecast/markets/`, `/api/v1/forecast/assets/<SYMBOL>/`, `/api/v1/forecast/predictions/`.
 
+## v4 ML forecasting system (`forecasting/ml/`)
+
+Three-class (BULLISH / NEUTRAL / BEARISH) forecasts for 1, 3, 7 and 14 days with
+volatility- and cost-aware class thresholds, built for honest out-of-sample evaluation.
+Design, audit of v3 and results: [`docs/research/01-v4-ml-system.md`](docs/research/01-v4-ml-system.md).
+
+```bash
+cd apps/api
+.venv/bin/pip install -r requirements.txt          # adds lightgbm, xgboost, catboost, hmmlearn, pyarrow
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py collect_data             # point-in-time data store in apps/api/data (first run ~1 h)
+.venv/bin/python manage.py train_ml_model           # experiment + holdout + bundle + champion/challenger (~30 min)
+.venv/bin/python manage.py run_ablation             # feature-group ablation (development period only)
+.venv/bin/python manage.py predict_ml               # store today's forecasts
+.venv/bin/python manage.py evaluate_ml              # score expired forecasts, drift / degradation / regime checks
+.venv/bin/python manage.py run_ml_cycle             # all of the above, daily (cron: run_ml_cycle_cron.sh, 00:20 UTC)
+.venv/bin/python manage.py run_ml_experiment --tag x --exclude cycle,intraday   # research runs
+.venv/bin/python manage.py decide_ml_model <version>  # re-run the release decision
+```
+
+Pages: `/ml-analysis/<SYMBOL>` (per-coin analysis), `/ml-performance` (live 7/30/90/180-day
+results, walk-forward and holdout backtests vs baselines, calibration, ablation, versions),
+`/ml-data` (sources, coverage, freshness, monitoring events).
+API: `/api/v1/forecast/ml/{overview,assets/<SYMBOL>,performance,coverage}/`.
+
 ## Development URLs
 
 | Service | URL |

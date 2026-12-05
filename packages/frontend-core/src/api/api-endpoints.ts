@@ -12,4 +12,10 @@ export const API_ENDPOINTS = {
     asset: (symbol: string) => `/forecast/assets/${encodeURIComponent(symbol)}/`,
     predictions: '/forecast/predictions/',
   },
+  ml: {
+    overview: '/forecast/ml/overview/',
+    asset: (symbol: string) => `/forecast/ml/assets/${encodeURIComponent(symbol)}/`,
+    performance: '/forecast/ml/performance/',
+    coverage: '/forecast/ml/coverage/',
+  },
 } as const;
